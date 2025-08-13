@@ -1,0 +1,125 @@
+﻿@using Microsoft.AspNetCore.Html
+@model List<Product>
+@{
+    int pageindex =(int) ViewData["PageIndex"]!;
+    int totalPages = (int)ViewData["totalPages"]!;
+    string search =(string)ViewData["Search"]!;
+    string coloumn = (string)ViewData["Coloumn"]!;
+    string orderby = (string)ViewData["OrderBy"]!;
+
+    HtmlString GetArrow(string Tablecoloumn)
+    {
+        if (Tablecoloumn != coloumn) return new HtmlString("");
+
+        if(orderby=="desc")
+        {
+            return new HtmlString("&darr;");
+
+        }
+
+
+        return new HtmlString("&uarr;");
+
+    }
+}
+<script>
+    function sortTable(coloumn)
+    {
+        let orderby="desc"
+        let Currentcoloumn="@coloumn";
+        let CurrentOrder="@orderby";
+        if(coloumn==Currentcoloumn)
+        {
+        
+            if(CurrentOrder=="asc") orderby="desc";
+            else orderby="asc";
+        
+        }
+        window.location.href="?search=@(search)&coloumn="+coloumn + "&orderby=" + orderby
+    }
+</script>
+<h2 class="text-center mb-5">List of Products</h2>
+
+<div class="row mb-5">
+
+
+    <div class="col">
+        <a class="btn btn-primary" asp-controller="Product" asp-action="Create">Newproduct</a>
+    </div>
+    <div class="col">
+        <form class="d-flex" role="search">
+            <input class="form-control me-2" type="search" name="search" value="@search" placeholder="Search Name or Brand" aria-label="Search" />
+            <button class="btn btn-outline-success" type="submit">Search</button>
+        </form>
+    </div>
+</div>
+
+
+
+<table class="table">
+
+    <thead>
+        <tr>
+            <th style="cursor: pointer;" onclick="sortTable('Id')"> Id @GetArrow("Id")</th> 
+            <th style="cursor: pointer;" onclick="sortTable('Name')"> Name @GetArrow("Name")</th>
+            <th style="cursor: pointer;" onclick="sortTable('Brand')"> Brand @GetArrow("Brand")</th>
+            <th style="cursor: pointer;" onclick="sortTable('Category')"> Category @GetArrow("Category")</th>
+            <th style="cursor: pointer;" onclick="sortTable('Price')"> Price @GetArrow("Price")</th>
+            <th>Image</th>
+            <th style="cursor: pointer;" onclick="sortTable('CreateAt')">CreateAt @GetArrow("CreateAt")</th>
+            <th>Action</th>
+
+
+
+
+        </tr>
+
+
+    </thead>
+    <tbody>
+        @foreach(var product in Model)
+        {
+            
+            <tr>
+                <td>@product.Id</td>
+                <td>@product.Name</td>
+                <td>@product.Brand</td>
+                <td>@product.Category</td>
+                <td>@(product.Price)$</td>
+                <td><img src="~/products/@product.Image" width="100"/></td>
+                <td>@product.CreateAt.ToString("MM/dd/yyyy")</td>
+                <td style="white-space:nowrap">
+                    <a class="btn btn-primary btn-sm" asp-controller="product" asp-action="Edit" asp-route-id="@product.Id">Edit</a>
+                    <a class="btn btn-primary btn-sm" asp-controller="product" asp-action="Delete" asp-route-id="@product.Id" onclick="return confirm ('Are You Sure?')">Delete</a>
+                </td>
+            </tr>
+
+
+
+        }
+
+
+    </tbody>
+
+
+
+
+
+
+
+
+</table>
+
+<nav >
+    <ul class="pagination">
+        @for(int i=1;i<=totalPages;i++)
+        {
+            string active = "";
+            if (i == pageindex) active = "active";
+            <li class="page-item @active "><a class="page-link" asp-route-PageIndex="@i"
+                   asp-route-search="@search" asp-route-coloumn="@coloumn" asp-route-orderBy="@orderby">@i</a>
+            </li>
+
+        }
+    </ul>
+</nav>
